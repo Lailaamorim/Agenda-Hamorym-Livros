@@ -31,15 +31,13 @@
       <p class="text-[11px] sm:text-xs uppercase tracking-widest text-[#C59B5F] font-semibold mt-1 mb-6">Agenda literária para autores</p>
 
       <form id="login-form" class="space-y-3 text-left">
-        <label class="block text-xs font-semibold uppercase">E-mail<input type="email" id="login-email" autocomplete="email" required class="w-full h-11 px-4 rounded-2xl bg-white dark:bg-[#261014] border border-[#D7B4B6] text-sm mt-1"></label>
-        <label class="block text-xs font-semibold uppercase">Senha<input type="password" id="login-password" autocomplete="current-password" required class="w-full h-11 px-4 rounded-2xl bg-white dark:bg-[#261014] border border-[#D7B4B6] text-sm mt-1"></label>
-        <div id="campos-cadastro" class="hidden space-y-3">
-          <label class="block text-xs font-semibold uppercase">Seu nome<input type="text" id="login-nome" autocomplete="name" class="w-full h-11 px-4 rounded-2xl bg-white dark:bg-[#261014] border border-[#D7B4B6] text-sm mt-1"></label>
-          <label class="block text-xs font-semibold uppercase">Repita a senha<input type="password" id="login-confirma" autocomplete="new-password" class="w-full h-11 px-4 rounded-2xl bg-white dark:bg-[#261014] border border-[#D7B4B6] text-sm mt-1"></label>
-        </div>
+        <label id="campo-nome" class="hidden block text-xs font-semibold uppercase">Seu nome<input type="text" id="login-nome" autocomplete="name" class="w-full h-11 px-4 rounded-2xl bg-white dark:bg-[#261014] border border-[#D7B4B6] text-sm mt-1"></label>
+        <label class="block text-xs font-semibold uppercase">E-mail<input type="email" id="login-email" autocomplete="email" class="w-full h-11 px-4 rounded-2xl bg-white dark:bg-[#261014] border border-[#D7B4B6] text-sm mt-1"></label>
+        <div class="text-xs font-semibold uppercase"><label for="login-password">Senha</label><div class="relative"><input type="password" id="login-password" autocomplete="current-password" class="w-full h-11 px-4 rounded-2xl bg-white dark:bg-[#261014] border border-[#D7B4B6] text-sm mt-1 pr-12"><button type="button" data-olho="login-password" aria-label="Mostrar ou esconder a senha" class="absolute right-3 top-1/2 -translate-y-1/2 mt-0.5 text-[#8C1D2F]"><i class="fa-solid fa-eye-slash"></i></button></div></div>
+        <div id="campo-confirma" class="hidden"><div class="text-xs font-semibold uppercase"><label for="login-confirma">Repita a senha</label><div class="relative"><input type="password" id="login-confirma" autocomplete="current-password" class="w-full h-11 px-4 rounded-2xl bg-white dark:bg-[#261014] border border-[#D7B4B6] text-sm mt-1 pr-12"><button type="button" data-olho="login-confirma" aria-label="Mostrar ou esconder a senha" class="absolute right-3 top-1/2 -translate-y-1/2 mt-0.5 text-[#8C1D2F]"><i class="fa-solid fa-eye-slash"></i></button></div></div></div>
         <p id="login-error" class="hidden text-xs text-red-600 font-medium bg-red-50 p-2.5 rounded-xl border border-red-200"><span></span></p>
-        <button type="submit" class="w-full h-11 rounded-2xl text-sm font-semibold bg-[#8C1D2F] text-white">Entrar</button>
-        <button type="button" onclick="entrarNuvem(true)" class="w-full h-11 rounded-2xl text-sm font-semibold border border-[#8C1D2F] text-[#8C1D2F]">Criar minha conta</button>
+        <button type="submit" id="btn-principal" class="w-full h-11 rounded-2xl text-sm font-semibold bg-[#8C1D2F] text-white">Entrar</button>
+        <button type="button" id="btn-modo" class="w-full text-sm underline text-[#8C1D2F]">Ainda não tenho conta</button>
         <button type="button" onclick="usarSemConta()" class="w-full text-xs underline">Usar sem conta (fica só neste navegador)</button>
       </form>
 
@@ -752,5 +750,6 @@
   <script src="planejamento.js"></script>
   <script src="ideias.js"></script>
   <script src="dois-passos.js"></script>
+  <script src="login.js"></script>
 </body>
 </html>
