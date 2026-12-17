@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Livros Hamorym — Sistema de Gestão Literária</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display (Serifada fina) & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <script src="tailwind-config.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="min-h-screen flex flex-col selection:bg-[#8C1D2F] selection:text-white">
+
+  <!-- ==================== TELA DE LOGIN PRIVADA ==================== -->
+  <div id="login-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-[#260007] via-[#3B000B] to-[#59121D] p-4 overflow-y-auto">
+    <div class="bg-[#FDFBFA] dark:bg-[#1A0D10] w-full max-w-md rounded-3xl shadow-2xl p-6 sm:p-8 border border-[#C59B5F]/30 text-center relative overflow-hidden my-auto">
+      <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-[#8C1D2F] via-[#C59B5F] to-[#3B000B]"></div>
+
+      <div class="w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-4 rounded-2xl bg-[#F9F1F2] dark:bg-[#2A1317] border-2 border-[#C59B5F] flex items-center justify-center text-[#3B000B] dark:text-[#F7EFEA] shadow-md shrink-0">
+        <i class="fa-solid fa-book-open-reader text-2xl sm:text-3xl text-[#8C1D2F]"></i>
+      </div>
+
+      <h1 class="font-brand text-2xl sm:text-3xl font-light text-[#3B000B] dark:text-white tracking-tight">Livros Hamorym</h1>
+      <p class="text-[11px] sm:text-xs uppercase tracking-widest text-[#C59B5F] font-semibold mt-1 mb-6">Agenda literária para autores</p>
+
+      <form id="login-form" class="space-y-3 text-left">
+        <label class="block text-xs font-semibold uppercase">E-mail<input type="email" id="login-email" autocomplete="email" required class="w-full h-11 px-4 rounded-2xl bg-white dark:bg-[#261014] border border-[#D7B4B6] text-sm mt-1"></label>
+        <label class="block text-xs font-semibold uppercase">Senha<input type="password" id="login-password" autocomplete="current-password" required class="w-full h-11 px-4 rounded-2xl bg-white dark:bg-[#261014] border border-[#D7B4B6] text-sm mt-1"></label>
+        <div id="campos-cadastro" class="hidden space-y-3">
+          <label class="block text-xs font-semibold uppercase">Seu nome<input type="text" id="login-nome" autocomplete="name" class="w-full h-11 px-4 rounded-2xl bg-white dark:bg-[#261014] border border-[#D7B4B6] text-sm mt-1"></label>
+          <label class="block text-xs font-semibold uppercase">Repita a senha<input type="password" id="login-confirma" autocomplete="new-password" class="w-full h-11 px-4 rounded-2xl bg-white dark:bg-[#261014] border border-[#D7B4B6] text-sm mt-1"></label>
+        </div>
+        <p id="login-error" class="hidden text-xs text-red-600 font-medium bg-red-50 p-2.5 rounded-xl border border-red-200"><span></span></p>
+        <button type="submit" class="w-full h-11 rounded-2xl text-sm font-semibold bg-[#8C1D2F] text-white">Entrar</button>
+        <button type="button" onclick="entrarNuvem(true)" class="w-full h-11 rounded-2xl text-sm font-semibold border border-[#8C1D2F] text-[#8C1D2F]">Criar minha conta</button>
+        <button type="button" onclick="usarSemConta()" class="w-full text-xs underline">Usar sem conta (fica só neste navegador)</button>
+      </form>
+
+      </div>
+  </div>
+
+  <!-- ==================== TOAST ==================== -->
+  <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto sm:max-w-sm z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+  <!-- ==================== APLICATIVO PRINCIPAL ==================== -->
+  <div id="app-shell" class="hidden flex-1 flex flex-col lg:flex-row min-h-screen w-full max-w-full">
+
+    <!-- BARRA LATERAL -->
+    <aside class="w-full lg:w-72 bg-[#260007] dark:bg-[#120507] text-[#FDFBFA] flex flex-col justify-between shrink-0 no-print shadow-xl border-b lg:border-b-0 lg:border-r border-white/5">
+      <div>
+        <div class="px-4 py-3.5 sm:p-5 flex items-center justify-between gap-3 border-b border-white/10">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[#8C1D2F] flex items-center justify-center text-white shadow-inner shrink-0">
+              <i class="fa-solid fa-feather-pointed text-lg sm:text-xl"></i>
+            </div>
+            <div class="min-w-0">
+              <h2 class="font-brand text-lg sm:text-xl font-light leading-tight text-white truncate">Livros Hamorym</h2>
+              <span class="block text-[10px] sm:text-[11px] uppercase tracking-widest text-[#C59B5F] font-semibold truncate">Agenda de Livros</span>
+            </div>
+          </div>
+          <button type="button" onclick="toggleMobileMenu()" class="lg:hidden w-10 h-10 rounded-xl bg-white/10 text-white flex items-center justify-center"><i class="fa-solid fa-bars"></i></button>
+        </div>
+
+        <nav id="sidebar-nav" class="hidden lg:flex flex-col p-3 gap-1">
+          <button type="button" onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn active w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all text-left">
+            <span class="w-6 h-6 rounded-lg bg-white/20 flex items-center justify-center shrink-0"><i class="fa-solid fa-chart-pie text-xs"></i></span>
+            <span class="truncate">Painel &amp; Pré-Venda</span>
+          </button>
+          <button type="button" onclick="switchTab('livros')" data-tab="livros" class="nav-btn w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all text-left">
+            <span class="w-6 h-6 rounded-lg bg-white/5 flex items-center justify-center shrink-0"><i class="fa-solid fa-book text-xs"></i></span>
+            <span class="truncate">Livros &amp; Capítulos</span>
+          </button>
+          <button type="button" onclick="switchTab('vendas')" data-tab="vendas" class="nav-btn w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all text-left">
+            <span class="w-6 h-6 rounded-lg bg-white/5 flex items-center justify-center shrink-0"><i class="fa-solid fa-cart-shopping text-xs"></i></span>
+            <span class="truncate">Saída de Exemplares &amp; Desconto</span>
+          </button>
+          <button type="button" onclick="switchTab('grafica')" data-tab="grafica" class="nav-btn w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all text-left">
+            <span class="w-6 h-6 rounded-lg bg-white/5 flex items-center justify-center shrink-0"><i class="fa-solid fa-print text-xs"></i></span>
+            <span class="truncate">Gráfica, Custos &amp; Rodízio</span>
+          </button>
+          <button type="button" onclick="switchTab('financeiro')" data-tab="financeiro" class="nav-btn w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all text-left">
+            <span class="w-6 h-6 rounded-lg bg-white/5 flex items-center justify-center shrink-0"><i class="fa-solid fa-wallet text-xs"></i></span>
+            <span class="truncate">Financeiro &amp; Freelancer</span>
+          </button>
+          <button type="button" onclick="switchTab('brindes')" data-tab="brindes" class="nav-btn w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all text-left">
+            <span class="w-6 h-6 rounded-lg bg-white/5 flex items-center justify-center shrink-0"><i class="fa-solid fa-gift text-xs"></i></span>
+            <span class="truncate">Kits Entrega, Brindes &amp; Mimos</span>
+          </button>
+          <button type="button" onclick="switchTab('eventos')" data-tab="eventos" class="nav-btn w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all text-left">
+            <span class="w-6 h-6 rounded-lg bg-white/5 flex items-center justify-center shrink-0"><i class="fa-solid fa-tent text-xs"></i></span>
+            <span class="truncate">Feiras, Mesa &amp; Personagens</span>
+          </button>
+          <button type="button" onclick="switchTab('parcerias')" data-tab="parcerias" class="nav-btn w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all text-left">
+            <span class="w-6 h-6 rounded-lg bg-white/5 flex items-center justify-center shrink-0"><i class="fa-solid fa-bullhorn text-xs"></i></span>
+            <span class="truncate">Parcerias &amp; Divulgação</span>
+          </button>
+          <button type="button" onclick="switchTab('agenda')" data-tab="agenda" class="nav-btn w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all text-left">
+            <span class="w-6 h-6 rounded-lg bg-white/5 flex items-center justify-center shrink-0"><i class="fa-solid fa-calendar-check text-xs"></i></span>
+            <span class="truncate">Agenda, Tarefas &amp; Clientes</span>
+          </button>
+          <button type="button" onclick="switchTab('relatorios')" data-tab="relatorios" class="nav-btn w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all text-left">
+            <span class="w-6 h-6 rounded-lg bg-white/5 flex items-center justify-center shrink-0"><i class="fa-solid fa-file-invoice-dollar text-xs"></i></span>
+            <span class="truncate">Fechamentos &amp; E-mail</span>
+          </button>
+          <button type="button" onclick="switchTab('config')" data-tab="config" class="nav-btn w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-medium transition-all text-left">
+            <span class="w-6 h-6 rounded-lg bg-white/5 flex items-center justify-center shrink-0"><i class="fa-solid fa-gear text-xs"></i></span>
+            <span class="truncate">Configurações &amp; Backup</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="hidden lg:block p-4 border-t border-white/10">
+        <button type="button" onclick="logout()" class="w-full h-10 px-3 rounded-xl bg-white/10 hover:bg-[#8C1D2F] text-white text-xs font-semibold transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-right-from-bracket shrink-0"></i> <span>Bloquear Tela</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="flex-1 min-w-0 p-3.5 sm:p-6 lg:p-8 overflow-y-auto">
+      <header class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-6 pb-4 border-b border-[#E8D5D7] dark:border-[#2E1E1B] no-print">
+        <div>
+          <h1 id="page-title" class="font-brand text-2xl sm:text-3xl font-light text-[#3B000B] dark:text-white leading-tight">Painel Literário &amp; Pré-Venda</h1>
+          <p id="current-date-display" class="text-xs sm:text-sm text-[#59121D] dark:text-[#CBB3AA] mt-0.5 capitalize font-light"></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button type="button" onclick="toggleTheme()" class="h-10 px-3.5 rounded-xl bg-white dark:bg-[#241014] text-[#3B000B] dark:text-[#F7EFEA] border border-[#D7B4B6] dark:border-[#462C28] text-xs font-semibold shadow-sm transition flex items-center gap-2">
+            <i id="theme-toggle-icon" class="fa-solid fa-moon text-[#8C1D2F]"></i>
+            <span id="theme-toggle-text">Tema Escuro</span>
+          </button>
+          <button type="button" onclick="switchTab('vendas')" class="h-10 px-3.5 rounded-xl bg-[#8C1D2F] hover:bg-[#A83246] text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+            <i class="fa-solid fa-plus"></i> <span>Registrar Venda</span>
+          </button>
+          <button type="button" onclick="switchTab('relatorios')" class="h-10 px-3.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+            <i class="fa-solid fa-paper-plane"></i> <span>Fechamento</span>
+          </button>
+          <button type="button" onclick="logout()" class="lg:hidden w-10 h-10 rounded-xl bg-[#F9F1F2] dark:bg-[#2B1B18] text-[#3B000B] dark:text-white flex items-center justify-center">
+            <i class="fa-solid fa-lock"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- ==================== 1. PAINEL & PRÉ-VENDA EM MASSA ==================== -->
+      <section id="tab-dashboard" class="tab-section space-y-6">
+        
+        <!-- DESTAQUE: CAMPANHA DE PRÉ-VENDA EM MASSA (DIAS ALTERÁVEIS) -->
+        <div class="bg-gradient-to-r from-[#3B000B] via-[#4A0E17] to-[#8C1D2F] rounded-3xl p-6 shadow-xl text-white border border-[#C59B5F]/40 relative overflow-hidden">
+          <div class="absolute -right-10 -bottom-10 opacity-10 text-9xl pointer-events-none"><i class="fa-solid fa-fire"></i></div>
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
+            <div class="max-w-2xl">
+              <span class="px-3 py-1 rounded-full bg-[#C59B5F] text-[#260007] text-[11px] font-bold uppercase tracking-wider">Pré-Venda Impresa em Massa</span>
+              <h3 id="campanha-titulo-view" class="font-brand text-2xl sm:text-3xl font-light mt-2">Minha campanha</h3>
+              <p id="campanha-status-desc" class="text-xs sm:text-sm text-white/80 mt-1 leading-relaxed">
+                Campanha de pedidos em massa ativa para baratear o custo na gráfica com as leitoras apoiadoras.
+              </p>
+              <div class="flex flex-wrap items-center gap-4 mt-4 text-xs font-semibold">
+                <span class="bg-white/10 px-3 py-1.5 rounded-xl border border-white/20"><i class="fa-regular fa-calendar mr-1.5 text-[#C59B5F]"></i> Início: <strong id="campanha-ini-view">25/11/2026</strong></span>
+                <span class="bg-white/10 px-3 py-1.5 rounded-xl border border-white/20"><i class="fa-regular fa-clock mr-1.5 text-[#C59B5F]"></i> Término: <strong id="campanha-fim-view">15/12/2026</strong></span>
+                <span id="campanha-dias-badge" class="bg-emerald-500/30 text-emerald-300 px-3 py-1.5 rounded-xl border border-emerald-500/40">Faltam 15 dias</span>
+              </div>
+            </div>
+
+            <div class="bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/20 flex flex-col gap-3 min-w-[260px]">
+              <div class="flex justify-between text-xs font-semibold">
+                <span>Duração da Campanha:</span>
+                <select id="campanha-dias-select" onchange="atualizarDiasCampanha(this.value)" class="bg-[#260007] text-white px-2.5 py-1 rounded-lg border border-[#C59B5F]/50 text-xs">
+                  <option value="15">15 Dias</option>
+                  <option value="20" selected>20 Dias</option>
+                  <option value="30">30 Dias</option>
+                </select>
+              </div>
+              <button type="button" onclick="toggleModal('modal-config-campanha')" class="h-10 px-4 rounded-xl bg-[#C59B5F] hover:bg-[#b0874c] text-[#260007] font-bold text-xs transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-pen-to-square"></i> <span>Configurar / Iniciar Nova Campanha</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- LISTA DAS LEITORAS QUE COMPRARAM NA PRÉ-VENDA -->
+        <div class="bg-white dark:bg-[#1A0D10] rounded-3xl p-5 sm:p-6 shadow-sm border border-[#E8D5D7] dark:border-[#2E1E1B]">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="font-brand text-lg sm:text-xl font-light text-[#3B000B] dark:text-white">Lista de Leitoras da Pré-Venda (Demanda para Gráfica)</h3>
+              <p class="text-xs text-[#59121D] dark:text-[#CBB3AA]">Lista completa das apoiadoras que garantiram exemplares para o pedido em massa.</p>
+            </div>
+            <button type="button" onclick="toggleModal('modal-nova-compradora-pre-venda')" class="h-10 px-4 rounded-xl bg-[#3B000B] hover:bg-[#8C1D2F] text-white text-xs font-semibold transition flex items-center justify-center gap-1.5 shrink-0">
+              <i class="fa-solid fa-user-plus"></i> <span>Adicionar Leitora na Pré-Venda</span>
+            </button>
+          </div>
+          <div class="overflow-x-auto rounded-2xl border border-[#F9F1F2] dark:border-[#2A1317]">
+            <table class="w-full min-w-[650px] text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-[#FDFBFA] dark:bg-[#241014] border-b border-[#E8D5D7] dark:border-[#2E1E1B] text-[11px] uppercase tracking-wider text-[#59121D] dark:text-[#CBB3AA]">
+                  <th class="py-3 px-3">Leitora / Compradora</th>
+                  <th class="py-3 px-3">WhatsApp</th>
+                  <th class="py-3 px-3">Livros / Volumes Escolhidos</th>
+                  <th class="py-3 px-3">Valor Pago</th>
+                  <th class="py-3 px-3 text-right">Ação</th>
+                </tr>
+              </thead>
+              <tbody id="tabela-compradoras-prevenda" class="divide-y divide-[#F9F1F2] dark:divide-[#2A1317]"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- CARDS KPI FINANCEIROS -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="bg-white dark:bg-[#1A0D10] p-5 rounded-3xl shadow-sm border border-[#E8D5D7] dark:border-[#2E1E1B] flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-[#59121D] dark:text-[#CBB3AA]">Saldo de Hoje</span>
+              <span class="w-9 h-9 rounded-xl bg-[#F9F1F2] dark:bg-[#2B1B18] text-[#8C1D2F] flex items-center justify-center"><i class="fa-solid fa-coins text-sm"></i></span>
+            </div>
+            <p id="dash-saldo-dia" class="text-xl sm:text-2xl font-bold text-[#3B000B] dark:text-white mt-3 tabular-nums">R$ 0,00</p>
+          </div>
+          <div class="bg-white dark:bg-[#1A0D10] p-5 rounded-3xl shadow-sm border border-[#E8D5D7] dark:border-[#2E1E1B] flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Entradas (Ciclo Até Dia 30)</span>
+              <span class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-arrow-trend-up text-sm"></i></span>
+            </div>
+            <p id="dash-entradas-mes" class="text-xl sm:text-2xl font-bold text-emerald-700 dark:text-emerald-400 mt-3 tabular-nums">R$ 0,00</p>
+          </div>
+          <div class="bg-white dark:bg-[#1A0D10] p-5 rounded-3xl shadow-sm border border-[#E8D5D7] dark:border-[#2E1E1B] flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-400">Saídas / Custos Gráfica</span>
+              <span class="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-arrow-trend-down text-sm"></i></span>
+            </div>
+            <p id="dash-saidas-mes" class="text-xl sm:text-2xl font-bold text-rose-700 dark:text-rose-400 mt-3 tabular-nums">R$ 0,00</p>
+          </div>
+          <div class="bg-gradient-to-br from-[#3B000B] to-[#59121D] p-5 rounded-3xl shadow-md text-white flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-[#C59B5F]">Lucro Líquido (Ciclo)</span>
+              <span class="w-9 h-9 rounded-xl bg-white/10 text-[#C59B5F] flex items-center justify-center"><i class="fa-solid fa-gem text-sm"></i></span>
+            </div>
+            <p id="dash-lucro-mes" class="text-xl sm:text-2xl font-bold text-white mt-3 tabular-nums">R$ 0,00</p>
+          </div>
+        </div>
+
+        <!-- CENTRAL DE AVISOS EDITÁVEL -->
+        <div class="bg-white dark:bg-[#1A0D10] rounded-3xl p-5 sm:p-6 shadow-sm border border-[#E8D5D7] dark:border-[#2E1E1B]">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-brand text-lg sm:text-xl font-light text-[#3B000B] dark:text-white flex items-center gap-2">
+              <i class="fa-solid fa-bell text-[#C59B5F]"></i> <span>Central de Avisos &amp; Lembretes</span>
+            </h3>
+            <button type="button" onclick="toggleModal('modal-novo-aviso')" class="h-9 px-3 rounded-xl bg-[#F9F1F2] dark:bg-[#2B1B18] text-[#3B000B] dark:text-white text-xs font-semibold hover:bg-[#8C1D2F] hover:text-white transition flex items-center gap-1.5">
+              <i class="fa-solid fa-plus"></i> <span>Novo Aviso</span>
+            </button>
+          </div>
+          <div id="central-avisos-list" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. OS 8 LIVROS & CAPÍTULOS ==================== -->
+      <section id="tab-livros" class="tab-section hidden space-y-6">
+        <div class="bg-white dark:bg-[#1A0D10] rounded-3xl p-5 sm:p-6 shadow-sm border border-[#E8D5D7] dark:border-[#2E1E1B]">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5">
+            <div>
+              <h3 class="font-brand text-xl font-light text-[#3B000B] dark:text-white">Gestão de Livros &amp; Capítulos</h3>
+              <p class="text-xs text-[#59121D] dark:text-[#CBB3AA] mt-0.5">Controle o progresso de capítulos de cada livro (ex: Livro atual, cap. 16 de 50).</p>
+            </div>
+            <button type="button" onclick="toggleModal('modal-livro')" class="h-10 px-4 rounded-xl bg-[#3B000B] hover:bg-[#8C1D2F] text-white text-xs font-semibold transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-plus"></i> <span>Adicionar Novo Livro</span>
+            </button>
+          </div>
+
+          <div id="lista-livros-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. SAÍDA DE EXEMPLARES & DESCONTO FLEXÍVEL ==================== -->
+      <section id="tab-vendas" class="tab-section hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-white dark:bg-[#1A0D10] rounded-3xl p-5 sm:p-6 shadow-sm border border-[#E8D5D7] dark:border-[#2E1E1B]">
+            <h3 class="font-brand text-xl font-light text-[#3B000B] dark:text-white mb-1">Registrar Saída de Exemplar</h3>
+            <p class="text-xs text-[#59121D] dark:text-[#CBB3AA] mb-4">O valor base do livro é carregado automaticamente. Você pode aplicar desconto em % ou em reais (R$).</p>
+
+            <form id="form-venda-livro" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="venda-livro-select" class="block text-xs font-semibold text-[#59121D] dark:text-[#CBB3AA] mb-1">Selecionar Livro</label>
+                  <select id="venda-livro-select" onchange="aoSelecionarLivroVenda()" class="w-full h-11 px-3.5 rounded-xl border border-[#D7B4B6] dark:border-[#462C28] bg-[#FDFBFA] dark:bg-[#261014] text-sm font-medium"></select>
+                </div>
+                <div>
+                  <label for="venda-data-livro" class="block text-xs font-semibold text-[#59121D] dark:text-[#CBB3AA] mb-1">Data da Venda</label>
+                  <input type="date" id="venda-data-livro" class="w-full h-11 px-3.5 rounded-xl border border-[#D7B4B6] dark:border-[#462C28] bg-[#FDFBFA] dark:bg-[#261014] text-sm" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label for="venda-qtd-livros" class="block text-xs font-semibold text-[#59121D] dark:text-[#CBB3AA] mb-1">Quantidade</label>
+                  <input type="number" id="venda-qtd-livros" value="1" min="1" oninput="recalcularTotalVendaLivro()" class="w-full h-11 px-3.5 rounded-xl border border-[#D7B4B6] dark:border-[#462C28] bg-[#FDFBFA] dark:bg-[#261014] text-sm font-bold tabular-nums" />
+                </div>
+                <div>
+                  <label for="venda-valor-base" class="block text-xs font-semibold text-[#59121D] dark:text-[#CBB3AA] mb-1">Valor Unitário Padrão (R$)</label>
+                  <input type="number" id="venda-valor-base" step="0.01" readonly class="w-full h-11 px-3.5 rounded-xl border border-[#D7B4B6] dark:border-[#462C28] bg-gray-100 dark:bg-[#1A0D10] text-sm font-bold tabular-nums" />
+                </div>
+                <div>
+                  <label for="venda-canal-livro" class="block text-xs font-semibold text-[#59121D] dark:text-[#CBB3AA] mb-1">Canal / Pagamento</label>
+                  <select id="venda-canal-livro" class="w-full h-11 px-3.5 rounded-xl border border-[#D7B4B6] dark:border-[#462C28] bg-[#FDFBFA] dark:bg-[#261014] text-sm">
+                    <option value="Pix Direto">Pix Direto com Você</option>
+                    <option value="WhatsApp / Encomenda">WhatsApp / Encomenda</option>
+                    <option value="Feira / Evento Presencial">Feira / Evento Presencial</option>
+                    <option value="Amazon / Site Externo">Amazon / Site Externo</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- DESCONTO FLEXÍVEL -->
+              <div class="p-4 rounded-2xl bg-[#F9F1F2] dark:bg-[#241014] border border-[#E8D5D7] dark:border-[#2E1E1B] space-y-3">
+                <span class="text-xs font-bold text-[#3B000B] dark:text-white uppercase tracking-wider block"><i class="fa-solid fa-tags mr-1 text-[#8C1D2F]"></i> Houve Desconto?</span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="venda-desconto-pct" class="block text-[11px] font-semibold text-[#59121D] dark:text-[#CBB3AA] mb-1">Desconto em Porcentagem (%)</label>
+                    <input type="number" id="venda-desconto-pct" value="0" step="0.1" oninput="recalcularPorDescontoPct()" class="w-full h-10 px-3 rounded-xl border border-[#D7B4B6] dark:border-[#462C28] bg-white dark:bg-[#1A0D10] text-sm tabular-nums" />
+                  </div>
+                  <div>
+                    <label for="venda-desconto-reais" class="block text-[11px] font-semibold text-[#59121D] dark:text-[#CBB3AA] mb-1">Ou Desconto em Reais (R$)</label>
+                    <input type="number" id="venda-desconto-reais" value="0" step="0.01" oninput="recalcularPorDescontoReais()" class="w-full h-10 px-3 rounded-xl border border-[#D7B4B6] dark:border-[#462C28] bg-white dark:bg-[#1A0D10] text-sm tabular-nums" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+                <div>
+                  <span class="text-xs text-[#59121D] dark:text-[#CBB3AA]">Valor Final da Saída:</span>
+                  <p id="venda-total-final-preview" class="text-2xl font-bold text-[#8C1D2F] dark:text-rose-400 tabular-nums">R$ 0,00</p>
+                </div>
+                <button type="submit" class="w-full sm:w-auto h-12 px-6 rounded-2xl bg-[#8C1D2F] hover:bg-[#A83246] text-white text-sm font-semibold shadow-md transition flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-check-circle"></i> <span>Registrar Saída &amp; Lançar no Caixa</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="bg-white dark:bg-[#1A0D10] rounded-3xl p-5 sm:p-6 shadow-sm border border-[#E8D5D7] dark:border-[#2E1E1B] flex flex-col">
+            <h3 class="font-brand text-xl font-light text-[#3B000B] dark:text-white mb-3">Histórico de Saídas</h3>
+            <div id="lista-historico-vendas-livros" class="space-y-3 flex-1 max-h-[500px] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 4. GRÁFICA, CUSTOS & RODÍZIO ==================== -->
+      <section id="tab-grafica" class="tab-section hidden space-y-6">
+        <div class="bg-white dark:bg-[#1A0D10] rounded-3xl p-5 sm:p-6 shadow-sm border border-[#E8D5D7] dark:border-[#2E1E1B]">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="font-brand text-xl font-light text-[#3B000B] dark:text-white">Gráficas Parceiras &amp; Rodízio de Impressão</h3>
+              <p class="text-xs text-[#59121D] dark:text-[#CBB3AA]">Compare preços e faça o rodízio entre as gráficas para conseguir a melhor taxa por volume.</p>
+            </div>
+            <button type="button" onclick="toggleModal('modal-grafica')" class="h-10 px-4 rounded-xl bg-[#3B000B] hover:bg-[#8C1D2F] text-white text-xs font-semibold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-plus"></i> <span>Adicionar Gráfica</span>
+            </button>
+          </div>
+          <div id="lista-graficas-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6"></div>
+
+          <!-- CHECKLIST TÉCNICO DE PRODUÇÃO -->
+          <div class="p-5 rounded-2xl bg-[#F9F1F2] dark:bg-[#241014] border border-[#E8D5D7] dark:border-[#2E1E1B]">
+            <h4 class="text-sm font-bold text-[#3B000B] dark:text-white mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-list-check text-[#8C1D2F]"></i> <span>Checklist Técnico para Encomenda na Gráfica</span>
+            </h4>
+            <div id="checklist-tecnico-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 5. FINANCEIRO & FREELANCER ==================== -->
+      <section id="tab-financeiro" class="tab-section hidden space-y-6">
+        <div class="bg-gradient-to-r from-[#F9F1F2] to-[#F4ECE1] dark:from-[#261014] dark:to-[#241B12] rounded-3xl p-6 border border-[#C59B5F]/40 shadow-sm">
+          <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-5">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-[#3B000B] text-[#C59B5F] text-[11px] font-bold uppercase tracking-wider">Freelancers &amp; Ajudantes</span>
+              <h3 class="font-brand text-2xl font-light text-[#3B000B] dark:text-white mt-2">Controle de Diárias de Substituição ou Revisão</h3>
+              <p class="text-xs sm:text-sm text-[#59121D] dark:text-[#CBB3AA] mt-1">Calcule o custo com ajudantes e lance diretamente nas despesas.</p>
+            </div>
+            <div class="bg-white dark:bg-[#1A0D10] p-4 rounded-2xl border border-[#E8D5D7] dark:border-[#2E1E1B] grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+              <div>
+                <label class="block text-xs font-semibold text-[#59121D] dark:text-[#CBB3AA] mb-1">Função</label>
+                <input type="text" id="freelancer-nome" value="Revisor / Diagramador" class="w-full h-10 px-3 rounded-xl border border-[#D7B4B6] dark:border-[#462C28] text-sm bg-white dark:bg-[#261014]" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#59121D] dark:text-[#CBB3AA] mb-1">Dias / Horas</label>
+                <input type="number" id="freelancer-dias" value="2" min="1" oninput="calcularFreelancer()" class="w-full h-10 px-3 rounded-xl border text-sm font-semibold bg-white dark:bg-[#261014]" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#59121D] dark:text-[#CBB3AA] mb-1">Valor Unit. (R$)</label>
+                <input type="number" id="freelancer-valor" value="150.00" step="0.01" oninput="calcularFreelancer()" class="w-full h-10 px-3 rounded-xl border text-sm font-semibold bg-white dark:bg-[#261014]" />
+              </div>
+              <button type="button" onclick="lancarFreelancerDespesa()" class="w-full h-10 px-3 rounded-xl bg-[#3B000B] hover:bg-[#8C1D2F] text-white text-xs font-semibold transition flex items-center justify-center gap-1">
+                <span>Lançar</span> <strong id="freelancer-total-btn">R$ 300,00</strong>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white dark:bg-[#1A0D10] rounded-3xl p-6 shadow-sm border border-[#E8D5D7] dark:border-[#2E1E1B]">
+            <h3 class="font-brand text-xl font-light text-emerald-800 dark:text-emerald-400 mb-4 flex items-center gap-2">
+              <i class="fa-solid fa-circle-plus"></i> <span>Registrar Entrada</span>
+            </h3>
+            <form id="form-entrada" class="space-y-3.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input type="text" id="ent-desc" placeholder="Ex: Venda de Livros Pré-Venda" required class="w-full h-11 px-3.5 rounded-xl border text-sm bg-[#FDFBFA] dark:bg-[#261014]" />
+                <input type="number" id="ent-valor" step="0.01" placeholder="0,00" required class="w-full h-11 px-3.5 rounded-xl border text-sm font-bold text-emerald-700 bg-[#FDFBFA] dark:bg-[#261014]" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input type="date" id="ent-data" required class="w-full h-11 px-3 rounded-xl border text-sm bg-[#FDFBFA] dark:bg-[#261014]" />
+                <select id="ent-pagamento" class="w-full h-11 px-3 rounded-xl border text-sm bg-[#FDFBFA] dark:bg-[#261014]">
+                  <option value="Pix">Pix</option>
+                  <option value="Dinheiro">Dinheiro</option>
+                  <option value="Cartão">Cartão</option>
+                </select>
+              </div>
+              <button type="submit" class="w-full h-11 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold">Adicionar Entrada</button>
+            </form>
+          </div>
+
+          <div class="bg-white dark:bg-[#1A0D10] rounded-3xl p-6 shadow-sm border border-[#E8D5D7] dark:border-[#2E1E1B]">
+            <h3 class="font-brand text-xl font-light text-rose-800 dark:text-rose-400 mb-4 flex items-center gap-2">
+              <i class="fa-solid fa-circle-minus"></i> <span>Registrar Saída / Despesa Gráfica</span>
+            </h3>
+            <form id="form-saida" class="space-y-3.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input type="text" id="sai-desc" placeholder="Ex: Pagamento Lote Gráfica" required class="w-full h-11 px-3.5 rounded-xl border text-sm bg-[#FDFBFA] dark:bg-[#261014]" />
+                <input type="number" id="sai-valor" step="0.01" placeholder="0,00" required class="w-full h-11 px-3.5 rounded-xl border text-sm font-bold text-rose-700 bg-[#FDFBFA] dark:bg-[#261014]" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <select id="sai-categoria" class="w-full h-11 px-3 rounded-xl border text-sm bg-[#FDFBFA] dark:bg-[#261014]">
+                  <option value="Impressão / Gráfica">Impressão / Gráfica</option>
+                  <option value="Revisão / Diagramação">Revisão / Diagramação</option>
+                  <option value="Frete / Envio">Frete / Envio</option>
+                  <option value="Embalagens / Brindes">Embalagens / Brindes</option>
+                  <option value="Outros">Outros</option>
+                </select>
+                <input type="date" id="sai-data" required class="w-full h-11 px-3 rounded-xl border text-sm bg-[#FDFBFA] dark:bg-[#261014]" />
+              </div>
+              <button type="submit" class="w-full h-11 rounded-2xl bg-rose-700 hover:bg-rose-800 text-white text-sm font-semibold">Registrar Despesa</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-[#1A0D10] rounded-3xl p-6 shadow-sm border border-[#E8D5D7] dark:border-[#2E1E1B]">
+          <h3 class="font-brand text-xl font-light text-[#3B000B] dark:text-white mb-4">Extrato Financeiro</h3>
+          <div class="overflow-x-auto rounded-2xl border border-[#F9F1F2] dark:border-[#2A1317]">
+            <table class="w-full min-w-[600px] text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-[#FDFBFA] dark:bg-[#241014] border-b text-[11px] uppercase tracking-wider text-[#59121D] dark:text-[#CBB3AA]">
+                  <th class="py-3 px-3">Data</th>
+                  <th class="py-3 px-3">Descrição</th>
+                  <th class="py-3 px-3">Categoria</th>
+                  <th class="py-3 px-3 text-right">Valor</th>
+                  <th class="py-3 px-3 text-right">Ação</th>
+                </tr>
+              </thead>
+              <tbody id="tabela-extrato-financeiro" class="divide-y divide-[#F9F1F2] dark:divide-[#2A1A17]"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 6. KITS ENTREGA, BRINDES & MIMOS ==================== -->
+      <section id="tab-brindes" class="tab-section hidden space-y-6">
+        <div class="bg-white dark:bg-[#1A0D10] rounded-3xl p-5 sm:p-6 shadow-sm border border-[#E8D5D7] dark:border-[#2E1E1B]">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="font-brand text-xl font-light text-[#3B000B] dark:text-white">Kit Entrega, Brindes &amp; Lembrancinhas</h3>
+              <p class="text-xs text-[#59121D] dark:text-[#CBB3AA]">Controle os itens que acompanham os livros (carta personalizada com o nome de cada leitora, laços, adesivos, marca-textos).</p>
+            </div>
+            <button type="button" onclick="toggleModal('modal-brinde')" class="h-10 px-4 rounded-xl bg-[#3B000B] hover:bg-[#8C1D2F] text-white text-xs font-semibold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-plus"></i> <span>Adicionar Brinde / Item</span>
+            </button>
+          </div>
+          <div id="lista-brindes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 7. FEIRAS, MESA & PERSONAGENS ==================== -->
+      <section id="tab-eventos" class="tab-section hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white dark:bg-[#1A0D10] rounded-3xl p-5 sm:p-6 shadow-sm border border-[#E8D5D7] dark:border-[#2E1E1B]">
+            <h3 class="font-brand text-xl font-light text-[#3B000B] dark:text-white mb-1">🎪 Feiras de Livros &amp; Eventos</h3>
+            <p class="text-xs text-[#59121D] dark:text-[#CBB3AA] mb-4">Controle inscrições, taxas, vendas e as vendas secundárias (vasos de plantas, xadrez, caixas).</p>
+            <form id="form-evento" class="space-y-3 mb-4">
+              <input type="text" id="ev-nome" placeholder="Nome do Evento / Feira" required class="w-full h-11 px-3.5 rounded-xl border text-sm bg-[#FDFBFA] dark:bg-[#261014]" />
+              <div class="grid grid-cols-2 gap-3">
+                <input type="date" id="ev-data" required class="w-full h-11 px-3 rounded-xl border text-sm bg-[#FDFBFA] dark:bg-[#261014]" />
+                <input type="number" id="ev-vendido" step="0.01" placeholder="Total Vendido (R$)" class="w-full h-11 px-3 rounded-xl border text-sm font-bold bg-[#FDFBFA] dark:bg-[#261014]" />
+              </div>
+              <button type="submit" class="w-full h-11 rounded-2xl bg-[#3B000B] text-white text-xs font-semibold">Salvar Feira</button>
+            </form>
+            <div id="lista-eventos" class="space-y-3"></div>
+          </div>
+
+          <!-- TOTENS DOS PERSONAGENS PARA A MESA -->
+          <div class="bg-white dark:bg-[#1A0D10] rounded-3xl p-5 sm:p-6 shadow-sm border border-[#E8D5D7] dark:border-[#2E1E1B]">
+            <h3 class="font-brand text-xl font-light text-[#3B000B] dark:text-white mb-1">✨ Decoração da Mesa &amp; Personagens</h3>
+            <p class="text-xs text-[#59121D] dark:text-[#CBB3AA] mb-4">Especificações para os totens e enfeites que atraem os leitores nas feiras literárias.</p>
+            <div class="space-y-3" id="lista-personagens-totens"><p class="text-xs">Cadastre aqui os personagens que viram totens.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 8. PARCERIAS & DIVULGAÇÃO ==================== -->
+      <section id="tab-parcerias" class="tab-section hidden space-y-6">
+        <div class="bg-white dark:bg-[#1A0D10] rounded-3xl p-5 sm:p-6 shadow-sm border border-[#E8D5D7] dark:border-[#2E1E1B]">
+          <div class="flex justify-between items-center mb-4">
+            <div>
+              <h3 class="font-brand text-xl font-light text-[#3B000B] dark:text-white">Parcerias com Bookstagrammers &amp; Influenciadores</h3>
+              <p class="text-xs text-[#59121D] dark:text-[#CBB3AA]">Controle de envios de exemplares cortesia e prazos de resenha.</p>
+            </div>
+            <button type="button" onclick="toggleModal('modal-parceria')" class="h-10 px-4 rounded-xl bg-[#3B000B] text-white text-xs font-semibold">Nova Parceria</button>
+          </div>
+          <div id="lista-parcerias-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 9. AGENDA, TAREFAS & CLIENTES ==================== -->
+      <section id="tab-agenda" class="tab-section hidden space-y-6">
+        <div class="grid grid-cols-1 gap-6 items-start">
+          <div class="bg-white dark:bg-[#1A0D10] rounded-3xl p-5 sm:p-6 shadow-sm border border-[#E8D5D7] dark:border-[#2E1E1B]">
+            <h3 class="font-brand text-xl font-light text-[#3B000B] dark:text-white mb-3">✅ Tarefas Pendentes &amp; Lembretes</h3>
+            <form id="form-tarefa" class="flex gap-2 mb-4">
+              <input type="text" id="tar-texto" placeholder="Ex: Entrar em contato com a gráfica para medir..." required class="flex-1 h-11 px-3.5 rounded-xl border text-sm bg-[#FDFBFA] dark:bg-[#261014]" />
+              <button type="submit" class="h-11 px-4 rounded-xl bg-[#3B000B] text-white text-xs font-semibold">Adicionar</button>
+            </form>
+            <div id="lista-tarefas" class="space-y-2"></div>
+          </div>
+
+          <div class="bg-white dark:bg-[#1A0D10] rounded-3xl p-5 sm:p-6 shadow-sm border border-[#E8D5D7] dark:border-[#2E1E1B]">
+            <h3 class="font-brand text-xl font-light text-[#3B000B] dark:text-white mb-3">👥 Clientes &amp; Leitoras Apoiadoras</h3>
+            <form id="form-cliente" class="space-y-3 mb-4">
+              <div class="grid grid-cols-2 gap-3">
+                <input type="text" id="cli-nome" placeholder="Nome da Leitora" required class="h-10 px-3 rounded-xl border text-sm bg-[#FDFBFA] dark:bg-[#261014]" />
+                <input type="text" id="cli-tel" placeholder="WhatsApp" required class="h-10 px-3 rounded-xl border text-sm bg-[#FDFBFA] dark:bg-[#261014]" />
+              </div>
+              <button type="submit" class="w-full h-10 rounded-2xl bg-[#8C1D2F] text-white text-xs font-semibold">Cadastrar Leitora</button>
+            </form>
+            <div id="lista-clientes" class="space-y-2 max-h-[300px] overflow-y-auto"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 10. FECHAMENTOS & RELATÓRIOS ==================== -->
+      <section id="tab-relatorios" class="tab-section hidden space-y-6">
+        <div class="bg-white dark:bg-[#1A0D10] rounded-3xl p-6 shadow-sm border border-[#E8D5D7] dark:border-[#2E1E1B] flex flex-col lg:flex-row items-center justify-between gap-4">
+          <div>
+            <h3 class="font-brand text-xl font-light text-[#3B000B] dark:text-white">Resumos para E-mail &amp; WhatsApp</h3>
+            <p class="text-xs text-[#59121D] dark:text-[#CBB3AA] mt-1">E-mail: <strong id="rel-email-dest"></strong> | WhatsApp: <strong id="rel-whats-dest">61 98418-5218</strong></p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="exportarCSV()" class="h-10 px-4 rounded-xl bg-emerald-700 text-white text-xs font-semibold">Baixar Planilha (CSV)</button>
+            <button type="button" onclick="window.print()" class="h-10 px-4 rounded-xl bg-[#3B000B] text-white text-xs font-semibold">Imprimir / PDF</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white dark:bg-[#1A0D10] rounded-3xl p-6 shadow-sm border border-[#E8D5D7]">
+            <h4 class="font-brand text-lg font-light text-[#3B000B] dark:text-white mb-2">Resumo Diário</h4>
+            <textarea id="texto-resumo-diario" rows="12" readonly class="w-full p-3 rounded-2xl bg-[#FDFBFA] dark:bg-[#261014] border text-xs font-mono"></textarea>
+            <div class="mt-3 flex gap-2">
+              <button type="button" onclick="enviarResumoWhatsApp('diario')" class="flex-1 h-10 rounded-xl bg-emerald-700 text-white text-xs font-semibold">Enviar no WhatsApp</button>
+              <button type="button" onclick="abrirEmailResumo('diario')" class="flex-1 h-10 rounded-xl bg-[#3B000B] text-white text-xs font-semibold">Enviar por E-mail</button>
+            </div>
+          </div>
+          <div class="bg-white dark:bg-[#1A0D10] rounded-3xl p-6 shadow-sm border border-[#E8D5D7]">
+            <h4 class="font-brand text-lg font-light text-[#3B000B] dark:text-white mb-2">Resumo Mensal (Ciclo Dia 30)</h4>
+            <textarea id="texto-resumo-mensal" rows="12" readonly class="w-full p-3 rounded-2xl bg-[#FDFBFA] dark:bg-[#261014] border text-xs font-mono"></textarea>
+            <div class="mt-3 flex gap-2">
+              <button type="button" onclick="abrirEmailResumo('mensal')" class="flex-1 h-10 rounded-xl bg-[#3B000B] text-white text-xs font-semibold">Enviar por E-mail</button>
+              <button type="button" onclick="enviarResumoWhatsApp('mensal')" class="flex-1 h-10 rounded-xl bg-emerald-700 text-white text-xs font-semibold">Enviar no WhatsApp</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 11. CONFIGURAÇÕES & BACKUP ==================== -->
+      <section id="tab-config" class="tab-section hidden space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bg-white dark:bg-[#1A0D10] rounded-3xl p-6 shadow-sm border border-[#E8D5D7]">
+            <h3 class="font-brand text-xl font-light text-[#3B000B] dark:text-white mb-4">Configurações &amp; Segurança</h3>
+            <form id="form-config" class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-[#59121D] dark:text-[#CBB3AA] mb-1">E-mail para Relatórios</label>
+                <input type="email" id="cfg-email" value="" class="w-full h-11 px-3 rounded-xl border text-sm bg-[#FDFBFA] dark:bg-[#261014]" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#59121D] dark:text-[#CBB3AA] mb-1">WhatsApp para Relatório Diário</label>
+                <input type="text" id="cfg-whatsapp" value="" class="w-full h-11 px-3 rounded-xl border text-sm bg-[#FDFBFA] dark:bg-[#261014]" />
+              </div>
+              <button type="submit" class="w-full h-11 rounded-2xl bg-[#3B000B] text-white text-sm font-semibold">Salvar Configurações</button>
+            </form>
+          </div>
+
+          <div class="bg-white dark:bg-[#1A0D10] rounded-3xl p-6 shadow-sm border border-[#E8D5D7] flex flex-col justify-between">
+            <div>
+              <h3 class="font-brand text-xl font-light text-[#3B000B] dark:text-white mb-2">Cópia de Segurança (Backup)</h3>
+              <p class="text-xs text-[#59121D] dark:text-[#CBB3AA] mb-4">Como o sistema é 100% privado no seu navegador, faça backups periódicos.</p>
+            </div>
+            <div class="space-y-3">
+              <button type="button" onclick="baixarBackupJSON()" class="w-full h-11 rounded-2xl bg-[#C59B5F] text-[#260007] font-bold text-sm">Baixar Backup (.JSON)</button>
+              <label class="w-full h-11 rounded-2xl bg-[#F9F1F2] dark:bg-[#241014] text-[#3B000B] dark:text-white font-semibold text-sm flex items-center justify-center cursor-pointer border">
+                Restaurar Backup (.JSON)
+                <input type="file" accept=".json" onchange="restaurarBackupJSON(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== MODAIS ==================== -->
+  <div id="modal-livro" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-[#1A0D10] rounded-3xl w-full max-w-md p-6 shadow-2xl border border-[#E8D5D7]">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="font-brand text-xl font-light text-[#3B000B] dark:text-white">Adicionar Livro da Série</h3>
+        <button type="button" onclick="toggleModal('modal-livro')" class="w-9 h-9 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="form-novo-livro" class="space-y-3">
+        <input type="text" id="liv-titulo" placeholder="Título (ex: Meu livro)" required class="w-full h-11 px-3.5 rounded-xl border text-sm bg-[#FDFBFA] dark:bg-[#261014]" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-[#59121D] dark:text-[#CBB3AA]">Capítulo Atual</label>
+            <input type="number" id="liv-cap-atual" value="16" min="0" required class="w-full h-11 px-3 rounded-xl border text-sm bg-[#FDFBFA] dark:bg-[#261014]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-[#59121D] dark:text-[#CBB3AA]">Total de Capítulos Previstos</label>
+            <input type="number" id="liv-cap-total" value="50" min="1" required class="w-full h-11 px-3 rounded-xl border text-sm bg-[#FDFBFA] dark:bg-[#261014]" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-[#59121D] dark:text-[#CBB3AA]">Preço Padrão de Venda (R$)</label>
+          <input type="number" id="liv-preco" step="0.01" value="59.00" required class="w-full h-11 px-3 rounded-xl border text-sm font-bold bg-[#FDFBFA] dark:bg-[#261014]" />
+        </div>
+        <button type="submit" class="w-full h-11 rounded-2xl bg-[#3B000B] text-white text-xs font-semibold">Salvar Livro</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-config-campanha" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-[#1A0D10] rounded-3xl w-full max-w-md p-6 shadow-2xl border border-[#E8D5D7]">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="font-brand text-xl font-light text-[#3B000B] dark:text-white">Configurar Pré-Venda em Massa</h3>
+        <button type="button" onclick="toggleModal('modal-config-campanha')" class="w-9 h-9 rounded-xl hover:bg-gray-100 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="form-config-campanha" class="space-y-3">
+        <input type="text" id="cfg-camp-titulo" placeholder="Nome da Campanha" value="" required class="w-full h-11 px-3.5 rounded-xl border text-sm bg-[#FDFBFA] dark:bg-[#261014]" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-[#59121D]">Data Início</label>
+            <input type="date" id="cfg-camp-ini" required class="w-full h-11 px-3 rounded-xl border text-sm bg-[#FDFBFA] dark:bg-[#261014]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-[#59121D]">Dias de Duração</label>
+            <select id="cfg-camp-dias" class="w-full h-11 px-3 rounded-xl border text-sm bg-[#FDFBFA] dark:bg-[#261014]">
+              <option value="15">15 Dias</option>
+              <option value="20" selected>20 Dias</option>
+              <option value="30">30 Dias</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="w-full h-11 rounded-2xl bg-[#3B000B] text-white text-xs font-semibold">Salvar Campanha</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-nova-compradora-pre-venda" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-[#1A0D10] rounded-3xl w-full max-w-md p-6 shadow-2xl border border-[#E8D5D7]">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="font-brand text-xl font-light text-[#3B000B] dark:text-white">Adicionar Compradora na Pré-Venda</h3>
+        <button type="button" onclick="toggleModal('modal-nova-compradora-pre-venda')" class="w-9 h-9 rounded-xl hover:bg-gray-100 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="form-compradora" class="space-y-3">
+        <input type="text" id="comp-nome" placeholder="Nome da Leitora (ex: Júlia)" required class="w-full h-11 px-3.5 rounded-xl border text-sm bg-[#FDFBFA] dark:bg-[#261014]" />
+        <input type="text" id="comp-tel" placeholder="WhatsApp (ex: 61 99999-9999)" required class="w-full h-11 px-3.5 rounded-xl border text-sm bg-[#FDFBFA] dark:bg-[#261014]" />
+        <input type="text" id="comp-livros" placeholder="Livros / Volumes (ex: Vol. 1 e 2 - Meu livro)" required class="w-full h-11 px-3.5 rounded-xl border text-sm bg-[#FDFBFA] dark:bg-[#261014]" />
+        <input type="number" id="comp-valor" step="0.01" placeholder="Valor Pago (R$)" required class="w-full h-11 px-3.5 rounded-xl border text-sm font-bold bg-[#FDFBFA] dark:bg-[#261014]" />
+        <button type="submit" class="w-full h-11 rounded-2xl bg-[#3B000B] text-white text-xs font-semibold">Adicionar Compradora</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-grafica" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-[#1A0D10] rounded-3xl w-full max-w-md p-6 shadow-2xl border border-[#E8D5D7]">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="font-brand text-xl font-light text-[#3B000B] dark:text-white">Adicionar Gráfica Parceira</h3>
+        <button type="button" onclick="toggleModal('modal-grafica')" class="w-9 h-9 rounded-xl hover:bg-gray-100 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="form-nova-grafica" class="space-y-3">
+        <input type="text" id="graf-nome" placeholder="Nome da Gráfica" required class="w-full h-11 px-3.5 rounded-xl border text-sm bg-[#FDFBFA] dark:bg-[#261014]" />
+        <input type="text" id="graf-contato" placeholder="Contato / WhatsApp" required class="w-full h-11 px-3.5 rounded-xl border text-sm bg-[#FDFBFA] dark:bg-[#261014]" />
+        <input type="text" id="graf-obs" placeholder="Observações de Preço por Volume" required class="w-full h-11 px-3.5 rounded-xl border text-sm bg-[#FDFBFA] dark:bg-[#261014]" />
+        <button type="submit" class="w-full h-11 rounded-2xl bg-[#3B000B] text-white text-xs font-semibold">Salvar Gráfica</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-brinde" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-[#1A0D10] rounded-3xl w-full max-w-md p-6 shadow-2xl border border-[#E8D5D7]">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="font-brand text-xl font-light text-[#3B000B] dark:text-white">Adicionar Brinde / Item de Kit</h3>
+        <button type="button" onclick="toggleModal('modal-brinde')" class="w-9 h-9 rounded-xl hover:bg-gray-100 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="form-novo-brinde" class="space-y-3">
+        <input type="text" id="brin-nome" placeholder="Nome do Item (ex: Marcador de Página / Carta)" required class="w-full h-11 px-3.5 rounded-xl border text-sm bg-[#FDFBFA] dark:bg-[#261014]" />
+        <input type="number" id="brin-qtd" value="50" min="0" required class="w-full h-11 px-3.5 rounded-xl border text-sm bg-[#FDFBFA] dark:bg-[#261014]" />
+        <button type="submit" class="w-full h-11 rounded-2xl bg-[#3B000B] text-white text-xs font-semibold">Salvar Brinde</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-parceria" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-[#1A0D10] rounded-3xl w-full max-w-md p-6 shadow-2xl border border-[#E8D5D7]">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="font-brand text-xl font-light text-[#3B000B] dark:text-white">Nova Parceria (Bookstagrammer)</h3>
+        <button type="button" onclick="toggleModal('modal-parceria')" class="w-9 h-9 rounded-xl hover:bg-gray-100 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="form-nova-parceria" class="space-y-3">
+        <input type="text" id="par-nome" placeholder="Nome do Perfil / Criador" required class="w-full h-11 px-3.5 rounded-xl border text-sm bg-[#FDFBFA] dark:bg-[#261014]" />
+        <input type="text" id="par-livro" placeholder="Livro Enviado" required class="w-full h-11 px-3.5 rounded-xl border text-sm bg-[#FDFBFA] dark:bg-[#261014]" />
+        <button type="submit" class="w-full h-11 rounded-2xl bg-[#3B000B] text-white text-xs font-semibold">Salvar Parceria</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-novo-aviso" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-[#1A0D10] rounded-3xl w-full max-w-md p-6 shadow-2xl border border-[#E8D5D7]">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="font-brand text-xl font-light text-[#3B000B] dark:text-white">Adicionar Aviso / Lembrete</h3>
+        <button type="button" onclick="toggleModal('modal-novo-aviso')" class="w-9 h-9 rounded-xl hover:bg-gray-100 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="form-novo-aviso" class="space-y-3">
+        <input type="text" id="aviso-titulo" placeholder="Título do Lembrete" required class="w-full h-11 px-3.5 rounded-xl border text-sm bg-[#FDFBFA] dark:bg-[#261014]" />
+        <input type="text" id="aviso-desc" placeholder="Descrição / Detalhes" required class="w-full h-11 px-3.5 rounded-xl border text-sm bg-[#FDFBFA] dark:bg-[#261014]" />
+        <button type="submit" class="w-full h-11 rounded-2xl bg-[#3B000B] text-white text-xs font-semibold">Salvar Aviso</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== SCRIPT COMPLETO ==================== -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="app.js"></script>
+  <script src="planejamento.js"></script>
+  <script src="ideias.js"></script>
+  <script src="dois-passos.js"></script>
+</body>
+</html>

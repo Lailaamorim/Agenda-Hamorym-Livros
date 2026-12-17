@@ -1,0 +1,23 @@
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    body {
+      background-color: #F9F1F2;
+      color: #3B000B;
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+      line-height: 1.5;
+    }
+    html.dark body {
+      background-color: #12080A;
+      color: #F7EFEA;
+    }
+    .font-brand {
+      font-family: 'Playfair Display', serif;
+      font-weight: 300; /* Serifada mais fina e elegante */
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; color: black !important; }
+    }
+  
