@@ -76,7 +76,7 @@
       i.type = i.type === 'password' ? 'text' : 'password';
     }
 
-    const SUPABASE_URL = 'COLE_AQUI_A_URL_DO_SUPABASE', SUPABASE_KEY = 'COLE_AQUI_A_CHAVE_PUBLICA';
+    const SUPABASE_URL = 'https://hpuydrziuseeyvojzeaj.supabase.co', SUPABASE_KEY = 'sb_publishable_izBlUaaS1ViVbaKDq2vZ5A_nZrkWuxf';
     let sb = null, usuario = null;
     try { if (!SUPABASE_URL.startsWith('COLE')) sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch (e) {}
     function loginMsg(t) { const p = document.getElementById('login-error'); p.querySelector('span').textContent = t; p.classList.remove('hidden'); }
